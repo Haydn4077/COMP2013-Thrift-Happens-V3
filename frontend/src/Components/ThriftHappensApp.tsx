@@ -92,6 +92,7 @@ export default function ThriftHappensApp() {
           remainQuantity: prod.quantity,
         })),
       );
+      setCheckoutItems([]);
     } catch (error) {
       console.log(error);
     }
@@ -111,6 +112,7 @@ export default function ThriftHappensApp() {
             remainQuantity: prod.quantity,
           })),
         );
+        setCheckoutItems([]);
       } catch (error) {
         console.log(error);
       }
@@ -133,15 +135,18 @@ export default function ThriftHappensApp() {
   async function handleOnSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (clothesArticle.id === -1) {
+      const newId = Math.max(-1, ...products.map((product) => product.id)) + 1;
       try {
         await axios
           .post("http://localhost:3000/data", {
             ...clothesArticle,
-            id: parseInt((Math.random() * 10000).toFixed(0)),
+            id: newId,
           })
           .then((response) => setResponseMessage(response.data.message));
       } catch (error) {
         console.log(error);
+        setResponseMessage("Unable to save the article.");
+        return;
       }
     } else {
       try {
@@ -152,6 +157,8 @@ export default function ThriftHappensApp() {
           .then((response) => setResponseMessage(response.data.message));
       } catch (error) {
         console.log(error);
+        setResponseMessage("Unable to save the article.");
+        return;
       }
     }
     setClothesArticle({
@@ -206,6 +213,9 @@ export default function ThriftHappensApp() {
     userQuantity: number,
     price: number,
   ) {
+    if (userQuantity <= 0 || userQuantity > quantity) {
+      return;
+    }
     setCheckoutItems((prevCheckout) => {
       const exists = prevCheckout.some((item) => item.id === id);
 
@@ -242,7 +252,7 @@ export default function ThriftHappensApp() {
     setItemsQuantity((prevItems) =>
       prevItems.map((item) => {
         return item.id === id
-          ? { ...item, remainQuantity: returnProduct.quantity }
+          ? { ...item, userQuantity: 0, remainQuantity: returnProduct.quantity }
           : { ...item };
       }),
     );

@@ -72,7 +72,7 @@ export default function ItemCard({
               price,
             )
           }
-          disabled={remainQuantity <= 0}
+          disabled={remainQuantity <= 0 || itemQuantity <= 0}
         >
           {remainQuantity > 0 ? `Add to Checkout` : `Out of Stock`}
         </button>

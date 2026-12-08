@@ -82,7 +82,12 @@ server.post("/data", async (request, response) => {
 server.delete("/data/:id", async (request, response) => {
   const id = Number(request.params.id);
   try {
-    await ClothesItem.findOneAndDelete({ id });
+    const deletedItem = await ClothesItem.findOneAndDelete({ id });
+    if (!deletedItem) {
+      return response
+        .status(404)
+        .send({ message: `Item with id ${id} was not found` });
+    }
     response
       .status(200)
       .send({ message: `Item deleted successfully with id ${id}` });
@@ -96,7 +101,15 @@ server.patch("/data/:id", async (request, response) => {
   const id = Number(request.params.id);
   const { clothesArticle } = request.body;
   try {
-    await ClothesItem.findOneAndUpdate({ id }, { ...clothesArticle });
+    const patchedItem = await ClothesItem.findOneAndUpdate(
+      { id },
+      { ...clothesArticle },
+    );
+    if (!patchedItem) {
+      return response
+        .status(400)
+        .send({ message: `Item with id ${id} was not found` });
+    }
     response
       .status(200)
       .send({ message: `Item with ${id} is successfully modified` });
