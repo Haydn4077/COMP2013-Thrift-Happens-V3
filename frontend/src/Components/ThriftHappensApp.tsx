@@ -67,7 +67,7 @@ export default function ThriftHappensApp() {
   const [checkoutItems, setCheckoutItems] = useState<CheckoutItem[]>([]);
   const [responseMessage, setResponseMessage] = useState<string>("");
   const [clothesArticle, setClothesArticle] = useState<ClothingProduct>({
-    id: 0,
+    id: -1,
     name: "",
     image: "",
     fit: "men",
@@ -132,7 +132,7 @@ export default function ThriftHappensApp() {
 
   async function handleOnSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (clothesArticle.id === 0) {
+    if (clothesArticle.id === -1) {
       try {
         await axios
           .post("http://localhost:3000/data", {
@@ -155,7 +155,7 @@ export default function ThriftHappensApp() {
       }
     }
     setClothesArticle({
-      id: 0,
+      id: -1,
       name: "",
       image: "",
       fit: "men",
@@ -249,12 +249,7 @@ export default function ThriftHappensApp() {
   }
 
   function handleEmptyCheckout() {
-    setItemsQuantity((prevItems) =>
-      prevItems.map((item) => ({
-        ...item,
-        remainQuantity: products[item.id].quantity,
-      })),
-    );
+    getProductsFromDB();
     setCheckoutItems([]);
   }
 
