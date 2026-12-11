@@ -28,5 +28,6 @@ export default function useProducts() {
     }
     getProductsFromDB();
   }, []);
+
   return { products, getProductsFromDB };
 }
